@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 
+import { dirname } from 'path'
 import {
   EnumDeclaration,
   ExportableNode,
@@ -784,8 +785,13 @@ function propertyConditions(
   )
   if (debug) {
     if (expectedType.indexOf('import') > -1) {
-      const standardizedCwd = process.cwd().replace(/\\/g, '/')
-      expectedType = expectedType.replace(standardizedCwd, '.')
+      const { configFilePath } = project.getCompilerOptions()
+      const baseDir =
+        typeof configFilePath === 'string'
+          ? dirname(configFilePath)
+          : process.cwd()
+      const prefix = baseDir.replace(/\\/g, '/').replace(/\/?$/, '/')
+      expectedType = expectedType.split('import("' + prefix).join('import("./')
     }
     return (
       conditions &&
